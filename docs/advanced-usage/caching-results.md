@@ -10,3 +10,5 @@ To configure the store to use, or to disable caching, change the value of the `c
 Additionally, you can set the duration for how long the results are stored in the cache
 by setting the `cache_duration` param in the `markdown` config file. By default the
 results will be cached forever if caching is enabled.
+
+Starting with version 2.8.1, code highlighting and rendering anchors as links use separate cache entries for each setting. Previously cached results are no longer reused, so markdown is rendered again on its first use after upgrading. Old entries remain in your cache store until they expire or you clear them. This includes entries cached forever with the default `cache_duration` setting.
