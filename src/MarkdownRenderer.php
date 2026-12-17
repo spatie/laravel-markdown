@@ -153,8 +153,10 @@ class MarkdownRenderer
     protected function getCacheKey(string $markdown): string
     {
         $options = json_encode([
+            'highlight_code' => $this->highlightCode,
             'theme' => $this->highlightTheme,
             'render_anchors' => $this->renderAnchors,
+            'render_anchors_as_links' => $this->renderAnchorsAsLinks,
             'commonmark_options' => $this->commonmarkOptions,
         ]);
 

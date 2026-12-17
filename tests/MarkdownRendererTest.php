@@ -139,3 +139,37 @@ it('can enable rendering anchors as links', function () {
 
     expect($html)->toMatchTextSnapshot();
 });
+
+it('keeps cached renderer variants separate when settings change', function (bool $highlightFirst, bool $linksFirst) {
+    $markdown = "# Title\n\n```php\necho 'Hello world';\n```";
+    $renderer = markdownRenderer();
+
+    foreach ([$highlightFirst, ! $highlightFirst, $highlightFirst] as $highlightCode) {
+        foreach ([$linksFirst, ! $linksFirst, $linksFirst] as $anchorLinks) {
+            $renderer->highlightCode($highlightCode)->renderAnchorsAsLinks($anchorLinks);
+
+            $html = $renderer->toHtml($markdown);
+
+            expect(str_contains($html, 'shiki'))->toBe($highlightCode)
+                ->and(str_contains($html, '<a href="#title"'))->toBe($anchorLinks);
+        }
+    }
+})->with([false, true])->with([false, true]);
+
+it('does not reuse output cached before rendering settings were added to the key', function () {
+    $markdown = '# Title';
+    $legacyOptions = json_encode([
+        'theme' => 'github-light',
+        'render_anchors' => true,
+        'commonmark_options' => [],
+    ]);
+    $legacyKey = md5("markdown{$markdown}{$legacyOptions}");
+
+    cache()->forever($legacyKey, 'Previously cached output');
+
+    $html = markdownRenderer()->toHtml($markdown);
+
+    expect($html)->toContain('<h1 id="title">Title</h1>')->not->toContain('Previously cached output')
+        ->and(markdownRenderer()->toHtml($markdown))->toBe($html)
+        ->and(cache()->get($legacyKey))->toBe('Previously cached output');
+});

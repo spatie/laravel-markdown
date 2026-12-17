@@ -124,7 +124,7 @@ it('the component can disable rendering anchors', function () {
 });
 
 it('the component can cache results', function () {
-    $cacheKey = 'd1cd0dc15c848738f347cb539578252f';
+    $cacheKey = 'fbcbd052c874c64d3d78f4d4fba48f23';
 
     $markdown = <<<BLADE
         <x-markdown>
@@ -141,13 +141,37 @@ it('the component can cache results', function () {
     expect(cache()->get($cacheKey))->not->toBeNull();
 });
 
+it('caches results separately per code highlighting setting', function (bool $highlightFirst) {
+    $markdown = <<<BLADE
+        ```php
+        echo 'Hello world';
+        ```
+        BLADE;
+
+    foreach ([$highlightFirst, ! $highlightFirst, $highlightFirst] as $highlightCode) {
+        $attribute = $highlightCode ? 'true' : 'false';
+        $html = (string) $this->blade("<x-markdown :highlight-code=\"{$attribute}\">\n{$markdown}\n</x-markdown>");
+
+        expect(str_contains($html, 'shiki'))->toBe($highlightCode);
+    }
+})->with([false, true]);
+
+it('caches results separately per anchor rendering', function (bool $linksFirst) {
+    foreach ([$linksFirst, ! $linksFirst, $linksFirst] as $anchorLinks) {
+        $attribute = $anchorLinks ? 'true' : 'false';
+        $html = (string) $this->blade("<x-markdown :anchors-links=\"{$attribute}\"># Title</x-markdown>");
+
+        expect(str_contains($html, '<a href="#title"'))->toBe($anchorLinks);
+    }
+})->with([false, true]);
+
 it('the component will cache results for the specified duration', function () {
 
     $duration = 60;
 
     config()->set('markdown.cache_duration', $duration);
 
-    $cacheKey = 'd1cd0dc15c848738f347cb539578252f';
+    $cacheKey = 'fbcbd052c874c64d3d78f4d4fba48f23';
 
     $markdown = <<<BLADE
         <x-markdown>
@@ -174,7 +198,7 @@ it('the component will cache results for the specified duration', function () {
 it('caching can be disabled', function () {
     config()->set('markdown.cache_store', false);
 
-    $cacheKey = 'd1cd0dc15c848738f347cb539578252f';
+    $cacheKey = 'fbcbd052c874c64d3d78f4d4fba48f23';
 
     $markdown = <<<BLADE
         <x-markdown>
