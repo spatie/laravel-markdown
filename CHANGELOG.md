@@ -2,6 +2,21 @@
 
 All notable changes to `laravel-markdown` will be documented in this file.
 
+## 2.8.1 - 2026-12-17
+
+### What changed
+
+- Fix cached Markdown output mixing code-highlighting and anchor-link settings in #101 by @codemaster844.
+- Add regression coverage for both render orders, changing renderer settings, and upgrading with existing cache entries.
+
+### Upgrading
+
+No public API or runtime dependency requirements changed. Existing cached output is no longer reused, so each Markdown variant is rendered again on first use. Old entries stay in the configured cache store until they expire or are cleared, including entries cached forever by default.
+
+The only runtime change since 2.8.0 is the cache-key fix. This release also includes documentation and test/CI maintenance.
+
+**Full changelog**: https://github.com/spatie/laravel-markdown/compare/2.8.0...2.8.1
+
 ## 2.8.0 - 2026-02-22
 
 Add Laravel 13.x support
