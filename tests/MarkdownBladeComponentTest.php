@@ -124,7 +124,7 @@ it('the component can disable rendering anchors', function () {
 });
 
 it('the component can cache results', function () {
-    $cacheKey = 'd1cd0dc15c848738f347cb539578252f';
+    $cacheKey = 'fbcbd052c874c64d3d78f4d4fba48f23';
 
     $markdown = <<<BLADE
         <x-markdown>
@@ -141,13 +141,35 @@ it('the component can cache results', function () {
     expect(cache()->get($cacheKey))->not->toBeNull();
 });
 
+it('caches results separately per code highlighting setting', function () {
+    $markdown = <<<BLADE
+        ```php
+        echo 'Hello world';
+        ```
+        BLADE;
+
+    $plain = (string) $this->blade("<x-markdown :highlight-code=\"false\">\n{$markdown}\n</x-markdown>");
+    $highlighted = (string) $this->blade("<x-markdown>\n{$markdown}\n</x-markdown>");
+
+    expect($plain)->not->toContain('shiki')
+        ->and($highlighted)->toContain('shiki');
+});
+
+it('caches results separately per anchor rendering', function () {
+    $plainAnchors = (string) $this->blade('<x-markdown># Title</x-markdown>');
+    $linkAnchors = (string) $this->blade('<x-markdown :anchors-links="true"># Title</x-markdown>');
+
+    expect($plainAnchors)->not->toContain('<a href="#title"')
+        ->and($linkAnchors)->toContain('<a href="#title"');
+});
+
 it('the component will cache results for the specified duration', function () {
 
     $duration = 60;
 
     config()->set('markdown.cache_duration', $duration);
 
-    $cacheKey = 'd1cd0dc15c848738f347cb539578252f';
+    $cacheKey = 'fbcbd052c874c64d3d78f4d4fba48f23';
 
     $markdown = <<<BLADE
         <x-markdown>
@@ -174,7 +196,7 @@ it('the component will cache results for the specified duration', function () {
 it('caching can be disabled', function () {
     config()->set('markdown.cache_store', false);
 
-    $cacheKey = 'd1cd0dc15c848738f347cb539578252f';
+    $cacheKey = 'fbcbd052c874c64d3d78f4d4fba48f23';
 
     $markdown = <<<BLADE
         <x-markdown>

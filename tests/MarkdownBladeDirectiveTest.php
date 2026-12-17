@@ -65,7 +65,7 @@ it('the default theme can be set in the config file', function () {
 });
 
 it('the directive can cache results', function () {
-    $cacheKey = 'a45df2668df6cd2fbb409dba10e2d3d6';
+    $cacheKey = '666d4fa25f2ddb946c5ebbffd7146d99';
 
     $markdown = <<<BLADE
         @markdown
@@ -85,7 +85,7 @@ it('the directive can cache results', function () {
 it('caching can be disabled', function () {
     config()->set('markdown.cache_store', false);
 
-    $cacheKey = 'a45df2668df6cd2fbb409dba10e2d3d6';
+    $cacheKey = '666d4fa25f2ddb946c5ebbffd7146d99';
 
     $markdown = <<<BLADE
         @markdown
