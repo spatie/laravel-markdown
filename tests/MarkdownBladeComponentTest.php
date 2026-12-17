@@ -141,27 +141,29 @@ it('the component can cache results', function () {
     expect(cache()->get($cacheKey))->not->toBeNull();
 });
 
-it('caches results separately per code highlighting setting', function () {
+it('caches results separately per code highlighting setting', function (bool $highlightFirst) {
     $markdown = <<<BLADE
         ```php
         echo 'Hello world';
         ```
         BLADE;
 
-    $plain = (string) $this->blade("<x-markdown :highlight-code=\"false\">\n{$markdown}\n</x-markdown>");
-    $highlighted = (string) $this->blade("<x-markdown>\n{$markdown}\n</x-markdown>");
+    foreach ([$highlightFirst, ! $highlightFirst, $highlightFirst] as $highlightCode) {
+        $attribute = $highlightCode ? 'true' : 'false';
+        $html = (string) $this->blade("<x-markdown :highlight-code=\"{$attribute}\">\n{$markdown}\n</x-markdown>");
 
-    expect($plain)->not->toContain('shiki')
-        ->and($highlighted)->toContain('shiki');
-});
+        expect(str_contains($html, 'shiki'))->toBe($highlightCode);
+    }
+})->with([false, true]);
 
-it('caches results separately per anchor rendering', function () {
-    $plainAnchors = (string) $this->blade('<x-markdown># Title</x-markdown>');
-    $linkAnchors = (string) $this->blade('<x-markdown :anchors-links="true"># Title</x-markdown>');
+it('caches results separately per anchor rendering', function (bool $linksFirst) {
+    foreach ([$linksFirst, ! $linksFirst, $linksFirst] as $anchorLinks) {
+        $attribute = $anchorLinks ? 'true' : 'false';
+        $html = (string) $this->blade("<x-markdown :anchors-links=\"{$attribute}\"># Title</x-markdown>");
 
-    expect($plainAnchors)->not->toContain('<a href="#title"')
-        ->and($linkAnchors)->toContain('<a href="#title"');
-});
+        expect(str_contains($html, '<a href="#title"'))->toBe($anchorLinks);
+    }
+})->with([false, true]);
 
 it('the component will cache results for the specified duration', function () {
 
